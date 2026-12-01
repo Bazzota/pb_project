@@ -7,7 +7,7 @@ class ContractItemInline(admin.TabularInline):
 	fields = ['address', 'work_types']
 
 
-class AdditionalContractItenInline(admin.TabularInline):
+class AdditionalContractItemInline(admin.TabularInline):
 	model = models.AdditionalContractItem
 	extra = 0
 	fields = ['address', 'foreman', 'work_types']	
@@ -15,7 +15,7 @@ class AdditionalContractItenInline(admin.TabularInline):
 
 @admin.register(models.Contract)
 class ContractAdmin(admin.ModelAdmin):
-	list_display = ['__str__']
+	list_display = ['__str__', 'full_number']
 	inlines = [ContractItemInline]
 
 
@@ -27,6 +27,9 @@ class CustomerAdmin(admin.ModelAdmin):
 @admin.register(models.ContractItem)
 class ContractItemAdmin(admin.ModelAdmin):
 	list_display = ['__str__']
+
+	def has_change_permission(self, request, obj = None):
+		return False
 
 
 @admin.register(models.Address)
@@ -47,4 +50,12 @@ class ForemanAdmin(admin.ModelAdmin):
 @admin.register(models.AdditionalContract)
 class AdditionalContractAdmin(admin.ModelAdmin):
 	list_display = ['__str__']
-	inlines = [AdditionalContractItenInline]
+	inlines = [AdditionalContractItemInline]
+
+
+@admin.register(models.AdditionalContractItem)
+class AdditionalContractItemAdmin(admin.ModelAdmin):
+	list_display = ['__str__']
+
+	def has_change_permission(self, request, obj = None):
+		return False

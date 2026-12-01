@@ -51,7 +51,7 @@ class Contract(TimeStampedModel):
 	number_format = models.CharField(max_length=20, choices=NumberFormat.choices, default=NumberFormat.STANDARD, verbose_name='Формат номера')
 	company_type = models.CharField(max_length=2, choices=CompanyType.choices, verbose_name='Компания')
 	contract_type = models.CharField(max_length=2, choices=ContractType.choices, verbose_name='Вид договора')
-	year = models.PositiveSmallIntegerField(blank=True, null=True, verbose_name='Год')
+	year = models.PositiveSmallIntegerField(null=True, verbose_name='Год')
 	month = models.CharField(blank=True, null=True, max_length=3, choices=Month.choices, verbose_name='Месяц')
 	number = models.PositiveSmallIntegerField(blank=True, null=True, verbose_name='Номер')
 	legacy_number = models.CharField(max_length=30, blank=True, null=True, verbose_name='Старый формат')
@@ -101,12 +101,24 @@ class Contract(TimeStampedModel):
 			if not self.legacy_number:
 				raise ValidationError({"legacy_number": "Для старого формата нужен legacy-номер."})
 			if any([self.year, self.month, self.number]):
-				raise ValidationError("Для старого формата поля year/month/number должны быть пусты.")
+				raise ValidationError({
+					'year': "Для старого формата поля year/month/number должны быть пусты.",
+					'month': "Для старого формата поля year/month/number должны быть пусты.",
+					'number': "Для старого формата поля year/month/number должны быть пусты.",
+					})
 		else:
 			if not all([self.year, self.month, self.number]):
 				raise ValidationError("Для стандартного формата нужны год, месяц и номер.")
 			if self.legacy_number:
-				raise ValidationError({"legacy_number": "Для стандартного формата это поле должно быть пустым."})	
+				raise ValidationError({"legacy_number": "Для стандартного формата это поле должно быть пустым."})
+		#Проверка уникальности full_number.
+		full_number = self.build_full_number()
+		if full_number:
+			qs = Contract.objects.filter(full_number=full_number)
+			if self.pk:
+				qs = qs.exclude(pk=self.pk)
+			if qs.exists():
+				raise ValidationError({'legacy_number': f'Договор с номером "{full_number}" уже существует.'})			
 	
 	def save(self, *args, **kwargs):
 		self.full_number = self.build_full_number()
