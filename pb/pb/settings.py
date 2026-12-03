@@ -58,6 +58,19 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+# --- Настройки для разработки ---
+if DEBUG:
+    INSTALLED_APPS.append('debug_toolbar')
+    # Middleware для тулбара должен быть как можно выше,
+    # но после SecurityMiddleware и сжимающих middleware вроде GZipMiddleware
+    MIDDLEWARE.insert(1, 'debug_toolbar.middleware.DebugToolbarMiddleware')
+    
+    # IP-адреса, с которых разрешён доступ к тулбару (для локальной разработки)
+    INTERNAL_IPS = [
+        '127.0.0.1',
+        '::1',
+    ]
+
 ROOT_URLCONF = 'pb.urls'
 
 TEMPLATES = [

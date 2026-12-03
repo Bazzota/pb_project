@@ -81,7 +81,7 @@ class Contract(TimeStampedModel):
 					#Условие для старого формата.
 					Q(
 						number_format='legacy',
-						year__isnull=True,
+						year__isnull=False,
 						month__isnull=True,
 						number__isnull=True,
 						legacy_number__isnull=False
@@ -100,9 +100,8 @@ class Contract(TimeStampedModel):
 		if self.number_format == self.NumberFormat.LEGACY:
 			if not self.legacy_number:
 				raise ValidationError({"legacy_number": "Для старого формата нужен legacy-номер."})
-			if any([self.year, self.month, self.number]):
+			if any([self.month, self.number]):
 				raise ValidationError({
-					'year': "Для старого формата поля year/month/number должны быть пусты.",
 					'month': "Для старого формата поля year/month/number должны быть пусты.",
 					'number': "Для старого формата поля year/month/number должны быть пусты.",
 					})
@@ -143,7 +142,7 @@ class Customer(TimeStampedModel):
 class ContractItem(TimeStampedModel):
 	"""Позиция в договоре"""
 	basic_contract = models.ForeignKey(to='Contract', on_delete=models.CASCADE, related_name='items', verbose_name='Договор')
-	address = models.ForeignKey(to='Address', on_delete=models.PROTECT, verbose_name='Адрес/объект')
+	address = models.ForeignKey(to='Address', on_delete=models.PROTECT, related_name='contract_items', verbose_name='Адрес/объект')
 	work_types = models.ManyToManyField(to='WorkType', verbose_name='Виды работ')
 
 	class Meta:
@@ -209,8 +208,8 @@ class AdditionalContract(TimeStampedModel):
 
 
 class AdditionalContractItem(TimeStampedModel):
-	additional_contract = models.ForeignKey(to='AdditionalContract', on_delete=models.CASCADE, verbose_name='Дополнительный контракт')
-	address = models.ForeignKey(to='Address', on_delete=models.PROTECT, verbose_name='Адрес')
+	additional_contract = models.ForeignKey(to='AdditionalContract', on_delete=models.CASCADE, related_name='additional_items', verbose_name='Дополнительный контракт')
+	address = models.ForeignKey(to='Address', on_delete=models.PROTECT, related_name='additional_items', verbose_name='Адрес')
 	foreman = models.ForeignKey(to='Foreman', on_delete=models.PROTECT, verbose_name='Техник')
 	work_types = models.ManyToManyField(to='WorkType', verbose_name='Виды работ')
 
