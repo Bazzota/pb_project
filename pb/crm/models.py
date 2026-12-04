@@ -187,9 +187,17 @@ class Foreman(TimeStampedModel):
 
 
 class AdditionalContract(TimeStampedModel):
+	class Kind(models.TextChoices):
+		REPAIR = 'repair', 'Ремонтные работы'
+		PRICE_CHANGE = 'price_change', 'Изменение цены'
+		ADD_ADDRESS = 'add_address', 'Добавление объекта обслуживания'
+		REMOVE_ADDRESS = 'remove_address', 'Удаление объекта обслуживания'
+		OTHER = 'other', 'Другое'
+
 	basic_contract = models.ForeignKey(to='Contract', on_delete=models.CASCADE, related_name='additional_contracts', verbose_name='Основной контракт')
 	number = models.PositiveIntegerField()
 	start_date = models.DateField()
+	add_contract_kind = models.CharField(max_length=40, choices=Kind.choices, verbose_name='Тип доп. соглашениея', default=Kind.REPAIR)
 	duration_days = models.PositiveIntegerField(blank=True, null=True, verbose_name='Длительность')
 	price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='Стоимость')
 
