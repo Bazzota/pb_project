@@ -90,9 +90,6 @@ class CustomerAdmin(admin.ModelAdmin):
 		return format_html('<br>'.join(result_addresses_list))		
 
 
-
-
-
 @admin.register(models.ContractItem)
 class ContractItemAdmin(admin.ModelAdmin):
 	list_display = ['__str__']
@@ -149,9 +146,22 @@ class ForemanAdmin(admin.ModelAdmin):
 
 @admin.register(models.AdditionalContract)
 class AdditionalContractAdmin(admin.ModelAdmin):
-	list_display = ['__str__',]
+	list_display = ['__str__', 'add_contract_kind', 'get_related_addresses'] 
 	inlines = [AdditionalContractItemInline]
 	list_select_related = ['basic_contract']
+
+	def get_queryset(self, request):
+		return super().get_queryset(request).prefetch_related('additional_items__address')
+
+	@admin.display(description='Адреса в доп. соглашении')
+	def get_related_addresses(self, obj):
+		all_add_contracts = obj.additional_items.all()
+		result_list = []
+		for add_item in all_add_contracts:
+			url = reverse('admin:crm_address_change', args=[add_item.address.id])
+			link = format_html('<a href="{}">{}</a>', url, add_item.address)
+			result_list.append(link)
+		return format_html('<br>'.join(result_list))	
 
 
 @admin.register(models.AdditionalContractItem)
