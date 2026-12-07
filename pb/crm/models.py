@@ -197,7 +197,11 @@ class AdditionalContract(TimeStampedModel):
 	basic_contract = models.ForeignKey(to='Contract', on_delete=models.CASCADE, related_name='additional_contracts', verbose_name='Основной контракт')
 	number = models.PositiveIntegerField()
 	start_date = models.DateField()
-	add_contract_kind = models.CharField(max_length=40, choices=Kind.choices, verbose_name='Тип доп. соглашениея', default=Kind.REPAIR)
+	is_repair = models.BooleanField(default=False, verbose_name='Ремонтные работы')
+	is_price_change = models.BooleanField(default=False, verbose_name='Изменение цены')
+	id_add_address = models.BooleanField(default=False, verbose_name='Добавление объекта')
+	is_remove_address = models.BooleanField(default=False, verbose_name='Удаление объекта')
+	is_others = models.BooleanField(default=False, verbose_name='Другое')
 	duration_days = models.PositiveIntegerField(blank=True, null=True, verbose_name='Длительность')
 	price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='Стоимость')
 

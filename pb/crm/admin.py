@@ -32,7 +32,7 @@ class ContractAdmin(admin.ModelAdmin):
 
 @admin.register(models.Customer)
 class CustomerAdmin(admin.ModelAdmin):
-	list_display = ['__str__', 'get_all_contracts', 'get_all_add_contracts', 'get_all_actual_addresses']
+	list_display = ['__str__', 'get_all_contracts', 'get_all_add_contracts']
 	search_fields = ['name']
 
 	def get_queryset(self, request):
@@ -80,13 +80,6 @@ class CustomerAdmin(admin.ModelAdmin):
 				#Поиск адресов из основных Договоров.
 				for item in contract_items:
 					result_addresses_list.append(item.address.address_name)
-				#Поиск адресов из Доп. соглашений.
-				for add_contract in add_contracts:
-					all_add_items = add_contract.additional_items.all()
-					for add_item in all_add_items:
-						print(add_item.work_types.all())
-
-
 		return format_html('<br>'.join(result_addresses_list))		
 
 
@@ -146,7 +139,7 @@ class ForemanAdmin(admin.ModelAdmin):
 
 @admin.register(models.AdditionalContract)
 class AdditionalContractAdmin(admin.ModelAdmin):
-	list_display = ['__str__', 'add_contract_kind', 'get_related_addresses'] 
+	list_display = ['__str__', 'get_related_addresses'] 
 	inlines = [AdditionalContractItemInline]
 	list_select_related = ['basic_contract']
 
