@@ -199,7 +199,7 @@ class AdditionalContract(TimeStampedModel):
 	start_date = models.DateField()
 	is_repair = models.BooleanField(default=False, verbose_name='Ремонтные работы')
 	is_price_change = models.BooleanField(default=False, verbose_name='Изменение цены')
-	id_add_address = models.BooleanField(default=False, verbose_name='Добавление объекта')
+	is_add_address = models.BooleanField(default=False, verbose_name='Добавление объекта')
 	is_remove_address = models.BooleanField(default=False, verbose_name='Удаление объекта')
 	is_others = models.BooleanField(default=False, verbose_name='Другое')
 	duration_days = models.PositiveIntegerField(blank=True, null=True, verbose_name='Длительность')
@@ -222,7 +222,7 @@ class AdditionalContract(TimeStampedModel):
 class AdditionalContractItem(TimeStampedModel):
 	additional_contract = models.ForeignKey(to='AdditionalContract', on_delete=models.CASCADE, related_name='additional_items', verbose_name='Дополнительный контракт')
 	address = models.ForeignKey(to='Address', on_delete=models.PROTECT, related_name='additional_items', verbose_name='Адрес')
-	foreman = models.ForeignKey(to='Foreman', on_delete=models.PROTECT, verbose_name='Техник')
+	foreman = models.ForeignKey(to='Foreman', on_delete=models.PROTECT, null=True, blank=True, verbose_name='Техник')
 	work_types = models.ManyToManyField(to='WorkType', verbose_name='Виды работ')
 
 	class Meta:
