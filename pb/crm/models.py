@@ -93,7 +93,7 @@ class Contract(TimeStampedModel):
 	def build_full_number(self) -> str:
 		if self.number_format == self.NumberFormat.LEGACY:
 			return self.legacy_number
-		return f'{self.company_type}-{self.contract_type}-{self.year}-{self.month}-{self.number}'
+		return f'{self.get_company_type_display()}-{self.get_contract_type_display()}-{self.year}-{self.get_month_display()}-{self.number}'
 	
 	def clean(self):
 		super().clean()
@@ -102,8 +102,8 @@ class Contract(TimeStampedModel):
 				raise ValidationError({"legacy_number": "Для старого формата нужен legacy-номер."})
 			if any([self.month, self.number]):
 				raise ValidationError({
-					'month': "Для старого формата поля year/month/number должны быть пусты.",
-					'number': "Для старого формата поля year/month/number должны быть пусты.",
+					'month': "Для старого формата поля Месяц/Номер должны быть пусты.",
+					'number': "Для старого формата поля Месяц/Номер должны быть пусты.",
 					})
 		else:
 			if not all([self.year, self.month, self.number]):
@@ -143,6 +143,7 @@ class ContractItem(TimeStampedModel):
 	"""Позиция в договоре"""
 	basic_contract = models.ForeignKey(to='Contract', on_delete=models.CASCADE, related_name='items', verbose_name='Договор')
 	address = models.ForeignKey(to='Address', on_delete=models.PROTECT, related_name='contract_items', verbose_name='Адрес/объект')
+	description = models.TextField(blank=True, null=True, verbose_name='Доп. описание')
 	work_types = models.ManyToManyField(to='WorkType', verbose_name='Виды работ')
 
 	class Meta:
@@ -187,16 +188,9 @@ class Foreman(TimeStampedModel):
 
 
 class AdditionalContract(TimeStampedModel):
-	class Kind(models.TextChoices):
-		REPAIR = 'repair', 'Ремонтные работы'
-		PRICE_CHANGE = 'price_change', 'Изменение цены'
-		ADD_ADDRESS = 'add_address', 'Добавление объекта обслуживания'
-		REMOVE_ADDRESS = 'remove_address', 'Удаление объекта обслуживания'
-		OTHER = 'other', 'Другое'
-
 	basic_contract = models.ForeignKey(to='Contract', on_delete=models.CASCADE, related_name='additional_contracts', verbose_name='Основной контракт')
-	number = models.PositiveIntegerField()
-	start_date = models.DateField()
+	number = models.PositiveIntegerField(verbose_name='Номер')
+	start_date = models.DateField(verbose_name='Дата')
 	is_repair = models.BooleanField(default=False, verbose_name='Ремонтные работы')
 	is_price_change = models.BooleanField(default=False, verbose_name='Изменение цены')
 	is_add_address = models.BooleanField(default=False, verbose_name='Добавление объекта')
@@ -222,6 +216,7 @@ class AdditionalContract(TimeStampedModel):
 class AdditionalContractItem(TimeStampedModel):
 	additional_contract = models.ForeignKey(to='AdditionalContract', on_delete=models.CASCADE, related_name='additional_items', verbose_name='Дополнительный контракт')
 	address = models.ForeignKey(to='Address', on_delete=models.PROTECT, related_name='additional_items', verbose_name='Адрес')
+	description = models.TextField(blank=True, null=True, verbose_name='Дополнительное описание',)
 	foreman = models.ForeignKey(to='Foreman', on_delete=models.PROTECT, null=True, blank=True, verbose_name='Техник')
 	work_types = models.ManyToManyField(to='WorkType', verbose_name='Виды работ')
 
