@@ -4,6 +4,8 @@ from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 from . import models
 from django import forms
+
+from crm.services.customers import get_actual_addresses
 # Register your models here.
 class AdditionalContractItemsForm(forms.ModelForm):
 	class Meta:
@@ -69,7 +71,7 @@ class ContractAdmin(admin.ModelAdmin):
 
 @admin.register(models.Customer)
 class CustomerAdmin(admin.ModelAdmin):
-	list_display = ['name', 'get_all_contracts', 'get_all_add_contracts', 'get_all_actual_addresses']
+	list_display = ['name', 'get_all_contracts', 'get_all_add_contracts', 'get_actual_addresses_display']
 	search_fields = ['name']
 
 	def get_queryset(self, request):
@@ -109,34 +111,16 @@ class CustomerAdmin(admin.ModelAdmin):
 		return	format_html('<br>'.join(add_list_result))
 
 	@admin.display(description='Адреса на ТО:')
-	def get_all_actual_addresses(self, obj):
-		all_contracts = obj.contracts.all()
-		if not all_contracts:
+	def get_actual_addresses_display(self, obj):
+		addresses = get_actual_addresses(obj)
+		if not addresses:
 			return '-'
-		result_addresses_dict = {}
-		for contract in all_contracts:
-			if contract.contract_type == models.Contract.ContractType.TO:
-				contract_items = contract.items.all()
-				add_contracts = contract.additional_contracts.all()
-				#Поиск адресов из основных Договоров.
-				for item in contract_items:
-					result_addresses_dict[str(item.address.address_name)] = item.address.address_name
-				#Добавление и удаление адресов из Доп. соглашений.
-				for add_contract in add_contracts:
-					add_items = add_contract.additional_items.all()
-					if add_contract.is_add_address:
-						for item in add_items:
-							result_addresses_dict[str(item.address.address_name)] = item.address.address_name
-					if add_contract.is_remove_address:
-						for item in add_items:
-							result_addresses_dict.pop(str(item.address.address_name), 'Nothing')
-		addresses_list = list(result_addresses_dict.values())
-		result = format_html_join(
+		return format_html_join(
 			mark_safe('<br>'),
-			'{}',
-			((a,) for a in addresses_list)
-		)			
-		return result
+			'<a href="{}">{}</a>',
+			((reverse('admin:crm_address_change', args=[a.pk]), str(a)) for a in addresses)
+		)
+
 
 @admin.register(models.ContractItem)
 class ContractItemAdmin(admin.ModelAdmin):
