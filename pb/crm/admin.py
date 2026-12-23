@@ -38,7 +38,7 @@ class ContractAdmin(admin.ModelAdmin):
 	list_display = ['__str__', 'get_customer_link', 'date', 'get_colored_status']
 	inlines = [ContractItemInline]
 	search_fields = ['full_number',]
-	list_filter = ['company_type', 'contract_type', 'year']
+	list_filter = ['company_type', 'contract_type', 'year', 'status']
 	autocomplete_fields = ['customer']
 	list_select_related = ['customer']
 
