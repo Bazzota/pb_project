@@ -33,6 +33,18 @@ class AdditionalContractItemInline(admin.TabularInline):
 	filter_vertical = ['work_types']
 
 
+class PhoneInline(admin.TabularInline):
+	model = models.Phone
+	extra = 0
+	fields = ['number', 'owner']	
+
+
+class EmailInline(admin.TabularInline):
+	model = models.Email
+	extra = 0
+	fields = ['email', 'owner']
+
+
 @admin.register(models.Contract)
 class ContractAdmin(admin.ModelAdmin):
 	list_display = ['__str__', 'get_customer_link', 'date', 'get_colored_status']
@@ -73,6 +85,7 @@ class ContractAdmin(admin.ModelAdmin):
 class CustomerAdmin(admin.ModelAdmin):
 	list_display = ['name', 'get_all_contracts', 'get_all_add_contracts', 'get_actual_addresses_display']
 	search_fields = ['name']
+	inlines = [PhoneInline, EmailInline]
 
 	def get_queryset(self, request):
 		qs = super().get_queryset(request).prefetch_related(

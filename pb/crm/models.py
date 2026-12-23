@@ -224,3 +224,22 @@ class AdditionalContractItem(TimeStampedModel):
 		verbose_name = 'Позиция доп. соглашения'
 		verbose_name_plural = 'Позиции доп. соглашения'					
 
+
+class Phone(TimeStampedModel):
+	number = models.CharField(max_length=25, blank=True, verbose_name='Номер телефона')
+	owner = models.CharField(max_length=50, blank=True, verbose_name='Владелец номера')
+	company = models.ForeignKey(to='Customer', on_delete=models.CASCADE, verbose_name='Компания')
+
+	class Meta:
+		verbose_name = 'Номер телефона'
+		verbose_name_plural = 'Номера телефонов'
+
+
+class Email(TimeStampedModel):
+	email = models.EmailField(verbose_name='Почта', null=True)
+	owner = models.CharField(max_length=50, blank=True, verbose_name='Владелец почты')
+	company = models.ForeignKey(to='Customer', on_delete=models.CASCADE, verbose_name='Компания')
+
+	class Meta:
+		verbose_name = 'Почта'
+		verbose_name_plural = 'Почта'
