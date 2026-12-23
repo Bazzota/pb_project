@@ -81,7 +81,7 @@ class CustomerAdmin(admin.ModelAdmin):
 			)
 		return qs
 	
-	@admin.display(description='Договоры:')
+	@admin.display(description='Договоры')
 	def get_all_contracts(self, obj):
 		all_contracts = obj.contracts.all()
 		if not all_contracts:
@@ -94,7 +94,7 @@ class CustomerAdmin(admin.ModelAdmin):
 		return format_html('<br>'.join(contracts_list))
 
 
-	@admin.display(description='Доп. соглашения:')
+	@admin.display(description='Доп. соглашения')
 	def get_all_add_contracts(self, obj):
 		all_contracts = obj.contracts.all()
 		if not all_contracts:
@@ -137,7 +137,6 @@ class AddressAdmin(admin.ModelAdmin):
 	list_filter = ['foreman']
 	list_select_related = ['foreman']
 
-	#Нужно добавить еще одну свзять для доп.контрактов.
 	def get_queryset(self, request):
 		qs = super().get_queryset(request).prefetch_related(
 			'contract_items__basic_contract', 
