@@ -91,6 +91,7 @@ class CustomerAdmin(admin.ModelAdmin):
 		qs = super().get_queryset(request).prefetch_related(
 			'contracts__additional_contracts__additional_items__address', 
 			'contracts__items__address',
+			'contracts__additional_contracts__additional_items__work_types',
 			)
 		return qs
 	
@@ -184,7 +185,7 @@ class AddressAdmin(admin.ModelAdmin):
 
 @admin.register(models.WorkType)
 class WorkTypeAdmin(admin.ModelAdmin):
-	list_display = ['__str__']
+	list_display = ['__str__', 'purpose']
 
 
 @admin.register(models.Foreman)
@@ -217,8 +218,7 @@ class AdditionalContractAdmin(admin.ModelAdmin):
 		fields_name = [
 			'is_repair',
 			'is_price_change',
-			'is_add_address',
-			'is_remove_address',
+			'is_change_addresses_list',
 			'is_others',
 		]
 

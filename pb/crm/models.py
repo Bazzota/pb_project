@@ -165,7 +165,14 @@ class Address(TimeStampedModel):
 	
 
 class WorkType(TimeStampedModel):
+	class Purpose(models.TextChoices):
+		SYSTEM = 'system', 'Противопожарная система'
+		WORK = 'work', 'Ремонтные работы'
+		NEW_ADDRESS = 'new_address', 'Добавление адреса'
+		REMOVED_ADDRESS = 'removed_address', 'Удаление адреса'
+
 	title = models.CharField(max_length=50, unique=True, verbose_name='Название')
+	purpose = models.CharField(max_length=20, choices=Purpose.choices, default=Purpose.WORK, verbose_name='Назначение')
 
 	class Meta:
 		verbose_name = 'Вид работы'
@@ -193,8 +200,7 @@ class AdditionalContract(TimeStampedModel):
 	start_date = models.DateField(verbose_name='Дата')
 	is_repair = models.BooleanField(default=False, verbose_name='Ремонтные работы')
 	is_price_change = models.BooleanField(default=False, verbose_name='Изменение цены')
-	is_add_address = models.BooleanField(default=False, verbose_name='Добавление объекта')
-	is_remove_address = models.BooleanField(default=False, verbose_name='Удаление объекта')
+	is_change_addresses_list = models.BooleanField(default=False, verbose_name='Изменение перечня объектов')
 	is_others = models.BooleanField(default=False, verbose_name='Другое')
 	duration_days = models.PositiveIntegerField(blank=True, null=True, verbose_name='Длительность')
 	price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='Стоимость')
